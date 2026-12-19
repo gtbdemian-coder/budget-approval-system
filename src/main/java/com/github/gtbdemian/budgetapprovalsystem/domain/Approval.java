@@ -11,7 +11,7 @@ public class Approval {
     private Long id;
     private Long budgetRequestId;
     private Long userId;
-    private String approvalStatus;
+    private ApprovalStatus approvalStatus;
     private String approvalStep;
     private String comment;
     private LocalDateTime createdAt;
