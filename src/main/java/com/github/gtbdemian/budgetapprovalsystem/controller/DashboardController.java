@@ -29,9 +29,9 @@ public class DashboardController {
 
         User user = userService.findByEmployeeNumber(userDetails.getUsername());
 
-        int pendingCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.PENDING.name());
-        int approvedCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.APPROVED.name());
-        int rejectedCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.REJECTED.name());
+        int pendingCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.PENDING);
+        int approvedCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.APPROVED);
+        int rejectedCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.REJECTED);
 
         model.addAttribute("pendingCount", pendingCount);
         model.addAttribute("approvedCount", approvedCount);

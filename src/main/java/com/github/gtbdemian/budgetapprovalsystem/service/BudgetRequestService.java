@@ -1,6 +1,7 @@
 package com.github.gtbdemian.budgetapprovalsystem.service;
 
 import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequest;
+import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
 import com.github.gtbdemian.budgetapprovalsystem.mapper.BudgetRequestMapper;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +24,7 @@ public class BudgetRequestService {
         return budgetRequestMapper.findById(id);
     }
 
-    public int countByUserIdAndStatus(Long userId, String status) {
+    public int countByUserIdAndStatus(Long userId, BudgetRequestStatus status) {
         return budgetRequestMapper.countByUserIdAndStatus(userId, status);
     }
 

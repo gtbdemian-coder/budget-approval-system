@@ -1,6 +1,7 @@
 package com.github.gtbdemian.budgetapprovalsystem.mapper;
 
 import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequest;
+import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,5 +14,5 @@ public interface BudgetRequestMapper {
     void insert(BudgetRequest budgetRequest);
     void update(BudgetRequest budgetRequest);
     void delete(Long id);
-    int countByUserIdAndStatus(@Param("userId") Long userId, @Param("status") String status);
+    int countByUserIdAndStatus(@Param("userId") Long userId, @Param("status") BudgetRequestStatus status);
 }

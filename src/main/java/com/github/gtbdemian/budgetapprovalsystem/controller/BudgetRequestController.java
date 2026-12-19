@@ -55,7 +55,7 @@ public class BudgetRequestController {
     public String insert(BudgetRequest budgetRequest, @AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.findByEmployeeNumber(userDetails.getUsername());
         budgetRequest.setUserId(user.getId());
-        budgetRequest.setStatus(BudgetRequestStatus.PENDING.name());
+        budgetRequest.setStatus(BudgetRequestStatus.PENDING);
         budgetRequestService.insert(budgetRequest);
         return "redirect:/budget-requests";
     }

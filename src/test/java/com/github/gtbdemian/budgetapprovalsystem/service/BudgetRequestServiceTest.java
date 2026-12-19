@@ -1,8 +1,8 @@
 package com.github.gtbdemian.budgetapprovalsystem.service;
 
 import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequest;
+import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
 import com.github.gtbdemian.budgetapprovalsystem.mapper.BudgetRequestMapper;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
 public class BudgetRequestServiceTest {
@@ -67,10 +67,10 @@ public class BudgetRequestServiceTest {
     void countByUserIdAndStatus() {
 
         //given
-        Mockito.when(budgetRequestMapper.countByUserIdAndStatus(1L, "PENDING")).thenReturn(2);
+        Mockito.when(budgetRequestMapper.countByUserIdAndStatus(1L, BudgetRequestStatus.PENDING)).thenReturn(2);
 
         //when
-        int result = budgetRequestService.countByUserIdAndStatus(1L, "PENDING");
+        int result = budgetRequestService.countByUserIdAndStatus(1L, BudgetRequestStatus.PENDING);
 
         //then
         assertThat(result).isEqualTo(2);
@@ -84,7 +84,7 @@ public class BudgetRequestServiceTest {
         BudgetRequest request = new BudgetRequest();
         request.setId(1L);
         request.setTitle("노트북 구매");
-        request.setStatus("PENDING");
+        request.setStatus(BudgetRequestStatus.PENDING);
 
         //when
         budgetRequestService.insert(request);
@@ -102,7 +102,7 @@ public class BudgetRequestServiceTest {
         BudgetRequest request = new BudgetRequest();
         request.setId(1L);
         request.setTitle("노트북 구매");
-        request.setStatus("PENDING");
+        request.setStatus(BudgetRequestStatus.PENDING);
 
         //when
         budgetRequestService.update(request);

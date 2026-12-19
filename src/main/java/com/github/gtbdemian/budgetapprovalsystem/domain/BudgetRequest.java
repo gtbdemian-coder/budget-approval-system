@@ -13,6 +13,6 @@ public class BudgetRequest {
     private Long budgetAmount;
     private String comment;
     private String title;
-    private String status;
+    private BudgetRequestStatus status;
     private LocalDateTime createdAt;
 }
