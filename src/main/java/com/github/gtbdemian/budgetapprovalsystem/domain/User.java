@@ -13,7 +13,7 @@ public class User {
     private String name;
     private String employeeNumber;
     private String title;
-    private String role;
+    private UserRole role;
     private String email;
     private String password;
     private LocalDateTime createdAt;
