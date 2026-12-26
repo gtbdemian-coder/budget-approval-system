@@ -1,5 +1,6 @@
 package com.github.gtbdemian.budgetapprovalsystem.dto;
 
+import com.github.gtbdemian.budgetapprovalsystem.domain.ApprovalStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,7 +19,7 @@ public class ApprovalDto {
     private Long budgetRequestId;
     private Long userId;
     private String userName;
-    private String approvalStatus;
+    private ApprovalStatus approvalStatus;
     private String approvalStep;
     private String comment;
     private LocalDateTime createdAt;
