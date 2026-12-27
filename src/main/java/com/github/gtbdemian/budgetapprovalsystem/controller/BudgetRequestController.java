@@ -6,9 +6,9 @@ import com.github.gtbdemian.budgetapprovalsystem.domain.User;
 import com.github.gtbdemian.budgetapprovalsystem.dto.ApprovalDto;
 import com.github.gtbdemian.budgetapprovalsystem.service.ApprovalService;
 import com.github.gtbdemian.budgetapprovalsystem.service.BudgetRequestService;
+import com.github.gtbdemian.budgetapprovalsystem.service.CustomUserDetails;
 import com.github.gtbdemian.budgetapprovalsystem.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,11 +42,11 @@ public class BudgetRequestController {
 
     /** 예산신청서 단건 조회 */
     @GetMapping("/{id}")
-    public String findById(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String findById(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         BudgetRequest budgetRequest = budgetRequestService.findById(id);
         List<ApprovalDto> approvals = approvalService.findByBudgetRequestId(id);
 
-        User user = userService.findByEmployeeNumber(userDetails.getUsername());
+        User user = userDetails.getUser();
         boolean canApprove = approvalService.canApprove(budgetRequest, approvals, user.getRole());
 
         model.addAttribute("budgetRequest", budgetRequest);
@@ -57,8 +57,8 @@ public class BudgetRequestController {
 
     /** 예산신청서 신규 등록 */
     @PostMapping
-    public String insert(BudgetRequest budgetRequest, @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByEmployeeNumber(userDetails.getUsername());
+    public String insert(BudgetRequest budgetRequest, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        User user = userDetails.getUser();
         budgetRequest.setUserId(user.getId());
         budgetRequest.setStatus(BudgetRequestStatus.PENDING);
         budgetRequestService.insert(budgetRequest);

@@ -2,13 +2,10 @@ package com.github.gtbdemian.budgetapprovalsystem.service;
 
 import com.github.gtbdemian.budgetapprovalsystem.domain.User;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * Spring Security 인증 처리를 위한 UserDetailsService 구현체
@@ -30,22 +27,16 @@ public class CustomUserDetailsService implements UserDetailsService {
      * Spring Security의 기본 식별자인 username 대신 사번을 사용하여 인증합니다.
      */
     @Override
-    public UserDetails loadUserByUsername(String employNumber) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String employeeNumber) throws UsernameNotFoundException {
 
-        System.out.println("로그인 시도 비번: " + employNumber);
-        User user = userService.findByEmployeeNumber(employNumber);
-        System.out.println("조회된 유저: " + user);
+        User user = userService.findByEmployeeNumber(employeeNumber);
 
         if (user == null) {
-            throw new UsernameNotFoundException("사번을 찾을 수 없습니다: " + employNumber);
+            throw new UsernameNotFoundException("사번을 찾을 수 없습니다: " + employeeNumber);
         }
 
-        // ROLE_접두사는 Spring Security의 권한 규칙에 따라 필수로 붙여야 합니다.
-        // 예: EMPLOYEE -> ROLE_EMPLOYEE
-        return new org.springframework.security.core.userdetails.User(
-                user.getEmployeeNumber(),
-                user.getPassword(),
-                List.of(new SimpleGrantedAuthority("ROLE_" +user.getRole().name()))
-        );
+        // 도메인 User를 통째로 담아 세션에 보관합니다.
+        // 이후 Controller에서 DB 재조회 없이 getUser()로 꺼내 쓸 수 있습니다.
+        return new CustomUserDetails(user);
     }
 }

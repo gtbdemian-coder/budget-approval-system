@@ -3,10 +3,10 @@ package com.github.gtbdemian.budgetapprovalsystem.controller;
 import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
 import com.github.gtbdemian.budgetapprovalsystem.domain.User;
 import com.github.gtbdemian.budgetapprovalsystem.service.BudgetRequestService;
+import com.github.gtbdemian.budgetapprovalsystem.service.CustomUserDetails;
 import com.github.gtbdemian.budgetapprovalsystem.service.NotificationService;
 import com.github.gtbdemian.budgetapprovalsystem.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,9 +25,9 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String dashboard(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
 
-        User user = userService.findByEmployeeNumber(userDetails.getUsername());
+        User user = userDetails.getUser();
 
         int pendingCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.PENDING);
         int approvedCount = budgetRequestService.countByUserIdAndStatus(user.getId(), BudgetRequestStatus.APPROVED);
