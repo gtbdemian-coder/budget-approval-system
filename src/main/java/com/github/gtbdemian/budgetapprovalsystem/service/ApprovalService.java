@@ -1,9 +1,6 @@
 package com.github.gtbdemian.budgetapprovalsystem.service;
 
-import com.github.gtbdemian.budgetapprovalsystem.domain.Approval;
-import com.github.gtbdemian.budgetapprovalsystem.domain.ApprovalStatus;
-import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequest;
-import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
+import com.github.gtbdemian.budgetapprovalsystem.domain.*;
 import com.github.gtbdemian.budgetapprovalsystem.dto.ApprovalDto;
 import com.github.gtbdemian.budgetapprovalsystem.mapper.ApprovalMapper;
 import org.springframework.stereotype.Service;
@@ -57,5 +54,30 @@ public class ApprovalService {
             budgetRequest.setStatus(BudgetRequestStatus.APPROVED);
             budgetRequestService.update(budgetRequest);
         }
+    }
+
+    public boolean canApprove(BudgetRequest budgetRequest, List<ApprovalDto> approvals, UserRole role) {
+        if (role != UserRole.FINANCE && role != UserRole.MANAGER) {
+            return false;
+        }
+        if (budgetRequest.getStatus() != BudgetRequestStatus.PENDING) {
+            return false;
+        }
+        String myStep = (role == UserRole.MANAGER) ? "1차결재" : "2차결재";
+        boolean firstApproved = false;
+        for (ApprovalDto existing : approvals) {
+            if (existing.getApprovalStep().equals(myStep)) {
+                return false;
+            }
+            if ("1차결재".equals(existing.getApprovalStep()) && existing.getApprovalStatus() == ApprovalStatus.APPROVED) {
+                firstApproved = true;
+            }
+        }
+
+        if (role == UserRole.FINANCE && !firstApproved) {
+            return false;
+        }
+
+        return true;
     }
 }

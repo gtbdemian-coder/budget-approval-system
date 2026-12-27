@@ -42,11 +42,16 @@ public class BudgetRequestController {
 
     /** 예산신청서 단건 조회 */
     @GetMapping("/{id}")
-    public String findById(@PathVariable Long id, Model model) {
+    public String findById(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         BudgetRequest budgetRequest = budgetRequestService.findById(id);
         List<ApprovalDto> approvals = approvalService.findByBudgetRequestId(id);
+
+        User user = userService.findByEmployeeNumber(userDetails.getUsername());
+        boolean canApprove = approvalService.canApprove(budgetRequest, approvals, user.getRole());
+
         model.addAttribute("budgetRequest", budgetRequest);
         model.addAttribute("approvals", approvals);
+        model.addAttribute("canApprove", canApprove);
         return "budget-request/detail";
     }
 

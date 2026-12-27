@@ -61,7 +61,7 @@
         </tbody>
     </table>
 
-    <div class="card mt-4 mb-4" th:if="${#authorization.expression('hasAnyRole(''MANAGER'', ''FINANCE'')')}">
+    <div class="card mt-4 mb-4" th:if="${canApprove}">
         <div class="card-body">
             <h5 class="card-title">결재</h5>
             <form action="/approvals" method="post">
