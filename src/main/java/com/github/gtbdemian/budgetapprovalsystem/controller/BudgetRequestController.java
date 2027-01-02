@@ -4,6 +4,7 @@ import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequest;
 import com.github.gtbdemian.budgetapprovalsystem.domain.BudgetRequestStatus;
 import com.github.gtbdemian.budgetapprovalsystem.domain.User;
 import com.github.gtbdemian.budgetapprovalsystem.dto.ApprovalDto;
+import com.github.gtbdemian.budgetapprovalsystem.dto.BudgetRequestCreateDto;
 import com.github.gtbdemian.budgetapprovalsystem.service.ApprovalService;
 import com.github.gtbdemian.budgetapprovalsystem.service.BudgetRequestService;
 import com.github.gtbdemian.budgetapprovalsystem.service.CustomUserDetails;
@@ -57,18 +58,35 @@ public class BudgetRequestController {
 
     /** 예산신청서 신규 등록 */
     @PostMapping
-    public String insert(BudgetRequest budgetRequest, @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public String insert(BudgetRequestCreateDto dto, @AuthenticationPrincipal CustomUserDetails userDetails) {
         User user = userDetails.getUser();
+
+        BudgetRequest budgetRequest = new BudgetRequest();
+        budgetRequest.setTitle(dto.getTitle());
+        budgetRequest.setBudgetAmount(dto.getBudgetAmount());
+        budgetRequest.setComment(dto.getComment());
         budgetRequest.setUserId(user.getId());
         budgetRequest.setStatus(BudgetRequestStatus.PENDING);
+
         budgetRequestService.insert(budgetRequest);
         return "redirect:/budget-requests";
     }
 
     /** 예산신청서 수정 */
     @PostMapping("/{id}/update")
-    public String update(@PathVariable Long id, BudgetRequest budgetRequest) {
-        budgetRequest.setId(id);
+    public String update(@PathVariable Long id, BudgetRequestCreateDto dto, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        User user = userDetails.getUser();
+
+        BudgetRequest budgetRequest = budgetRequestService.findById(id);
+
+        if (!budgetRequest.getUserId().equals(user.getId())) {
+            throw new IllegalStateException("본인의 신청서만 수정할 수 있습니다.");
+        }
+
+        budgetRequest.setTitle(dto.getTitle());
+        budgetRequest.setBudgetAmount(dto.getBudgetAmount());
+        budgetRequest.setComment(dto.getComment());
+
         budgetRequestService.update(budgetRequest);
         return "redirect:/budget-requests";
     }
