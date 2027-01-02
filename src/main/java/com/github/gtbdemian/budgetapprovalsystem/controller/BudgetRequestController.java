@@ -49,10 +49,12 @@ public class BudgetRequestController {
 
         User user = userDetails.getUser();
         boolean canApprove = approvalService.canApprove(budgetRequest, approvals, user.getRole());
+        boolean canEdit = budgetRequestService.canEdit(budgetRequest, approvals, user.getId());
 
         model.addAttribute("budgetRequest", budgetRequest);
         model.addAttribute("approvals", approvals);
         model.addAttribute("canApprove", canApprove);
+        model.addAttribute("canEdit", canEdit);
         return "budget-request/detail";
     }
 
@@ -72,15 +74,31 @@ public class BudgetRequestController {
         return "redirect:/budget-requests";
     }
 
-    /** 예산신청서 수정 */
+    /** 예산신청서 수정조회 */
+    @GetMapping("/{id}/update")
+    public String updateForm(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        BudgetRequest budgetRequest = budgetRequestService.findById(id);
+        List<ApprovalDto> approvals = approvalService.findByBudgetRequestId(id);
+
+        if (!budgetRequestService.canEdit(budgetRequest, approvals, userDetails.getUser().getId())) {
+            throw new IllegalStateException("수정할 수 없는 신청서입니다.");
+        }
+
+        model.addAttribute("budgetRequest", budgetRequest);
+        return "budget-request/update";
+    }
+
+
+    /** 예산신청서 수정입력 */
     @PostMapping("/{id}/update")
     public String update(@PathVariable Long id, BudgetRequestCreateDto dto, @AuthenticationPrincipal CustomUserDetails userDetails) {
         User user = userDetails.getUser();
 
         BudgetRequest budgetRequest = budgetRequestService.findById(id);
+        List<ApprovalDto> approvals = approvalService.findByBudgetRequestId(id);
 
-        if (!budgetRequest.getUserId().equals(user.getId())) {
-            throw new IllegalStateException("본인의 신청서만 수정할 수 있습니다.");
+        if (!budgetRequestService.canEdit(budgetRequest, approvals, user.getId())) {
+            throw new IllegalStateException("수정할 수 없는 신청서입니다.");
         }
 
         budgetRequest.setTitle(dto.getTitle());
